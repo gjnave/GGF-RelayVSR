@@ -15,15 +15,27 @@ def matches(path, expected):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest() == expected
 
-def main():
+SIZES = {"flash.safetensors": 127759784, "wan.safetensors": 10066399024}
+
+def inventory():
+    folder = Path(__file__).resolve().parent / "weights"
+    for name, size in SIZES.items():
+        path = folder / name
+        yield name, "Installed" if path.is_file() and path.stat().st_size == size else "Download needed"
+
+def available():
+    return all(state == "Installed" for _, state in inventory())
+
+def install(report=print):
     folder = Path(__file__).resolve().parent / "weights"
     for name, digest in WEIGHTS.items():
         target = folder / name
-        print(f"Checking {name} ...", flush=True)
+        report(f"Verifying {name}…")
         if matches(target, digest):
             continue
         for endpoint in ("https://huggingface.co", "https://hf-mirror.com"):
             try:
+                report(f"Downloading {name} from {endpoint}…")
                 hf_hub_download(repo_id="kopper/RelayVSR", filename=name, revision=REVISION,
                                 local_dir=folder, endpoint=endpoint, token=False, force_download=target.exists())
                 if matches(target, digest):
@@ -34,7 +46,7 @@ def main():
             except Exception as error:
                 print(f"Could not download from {endpoint}: {error}", flush=True)
         else:
-            raise SystemExit(f"Could not verify {name}. Check your connection and rerun setup.")
+            raise RuntimeError(f"Could not verify {name}. Check your connection and retry in Settings.")
 
 if __name__ == "__main__":
-    main()
+    install()
