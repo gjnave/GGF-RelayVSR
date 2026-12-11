@@ -42,6 +42,7 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--cpu-threads", type=int, default=8)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--progress", action="store_true", help="Print completed-frame progress for the Windows interface")
     return parser.parse_args()
 
 
@@ -97,6 +98,8 @@ def main(args):
             for result in stream.frames(packets):
                 rgb = result.rgb[0].add(1).mul_(127.5).clamp_(0, 255).to(torch.uint8)
                 writer.write(rgb.permute(1, 2, 0).contiguous().cpu())
+                if args.progress:
+                    print(f"GGF_PROGRESS {writer.frames}", flush=True)
     finally:
         packets.close()
         frames.close()
