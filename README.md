@@ -1,5 +1,7 @@
 # [Get Going Fast | RelayVSR for Windows](https://getgoingfast.pro/tools/relayvsr/)
 
+[![A kingfisher resolving from coarse pixels to detailed feathers](assets/relayvsr.jpg)](https://getgoingfast.pro/tools/relayvsr/)
+
 Upscale video to four times its original width and height locally with an NVIDIA GPU. [Get the Windows installer and instructions](https://getgoingfast.pro/tools/relayvsr/).
 
 Extract the whole ZIP, run `installer.bat`, then drag a video onto `run.bat`. The output appears beside the input as a silent H.264 MP4 with the original frame rate. Existing outputs are preserved. First setup downloads about 10.2 GB of model weights plus the Python and CUDA runtime. Tested on Windows with an RTX 4090.
